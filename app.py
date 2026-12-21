@@ -21,6 +21,30 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
+# --- Auto-organise: if the .py files were uploaded flat (no folders), build modules/ and utils/ ---
+_ROOT = Path(__file__).resolve().parent
+_LAYOUT = {
+    "modules": ["ai_assistant", "dashboard", "email_analyzer", "learning_center",
+                "phishing_detector", "quiz", "url_analyzer"],
+    "utils": ["auth", "groq_client", "helpers", "security_utils"],
+}
+try:
+    import importlib
+    import shutil
+
+    for _folder, _names in _LAYOUT.items():
+        for _name in _names:
+            _src, _dst = _ROOT / f"{_name}.py", _ROOT / _folder / f"{_name}.py"
+            if _src.is_file() and not _dst.is_file():
+                _dst.parent.mkdir(exist_ok=True)
+                shutil.copyfile(_src, _dst)
+        _init = _ROOT / _folder / "__init__.py"
+        if (_ROOT / _folder).is_dir() and not _init.is_file():
+            _init.write_text(f'"""CyberShield AI {_folder} package."""\n', encoding="utf-8")
+    importlib.invalidate_caches()
+except OSError:
+    pass  # the check below will report anything that is still missing
+
 # --- Deployment self-check: tells you exactly which files are missing from GitHub ---
 _ROOT = Path(__file__).resolve().parent
 _REQUIRED = [

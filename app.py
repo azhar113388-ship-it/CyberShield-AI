@@ -21,6 +21,25 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
+# --- Deployment self-check: tells you exactly which files are missing from GitHub ---
+_ROOT = Path(__file__).resolve().parent
+_REQUIRED = [
+    "modules/__init__.py", "modules/ai_assistant.py", "modules/dashboard.py",
+    "modules/email_analyzer.py", "modules/learning_center.py",
+    "modules/phishing_detector.py", "modules/quiz.py", "modules/url_analyzer.py",
+    "utils/__init__.py", "utils/auth.py", "utils/groq_client.py",
+    "utils/helpers.py", "utils/security_utils.py",
+]
+_missing = [f for f in _REQUIRED if not (_ROOT / f).is_file()]
+if _missing:
+    st.error("Deployment problem: some project files are missing from your GitHub repository.")
+    st.markdown("**Missing files (upload them to the same folder as `app.py`, keeping the folder names exactly "
+                "lowercase):**")
+    st.code("\n".join(_missing), language=None)
+    st.markdown("**Files/folders that Streamlit can currently see next to `app.py`:**")
+    st.code("\n".join(sorted(p.name + ("/" if p.is_dir() else "") for p in _ROOT.iterdir())), language=None)
+    st.stop()
+
 from modules import (ai_assistant, dashboard, email_analyzer, learning_center,  # noqa: E402
                      phishing_detector, quiz, url_analyzer)
 from utils import auth  # noqa: E402
